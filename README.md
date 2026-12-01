@@ -2,9 +2,9 @@
 
 Play YouTube on a car screen (built for a Soueast S06) and use your phone as the remote.
 
-- **Car screen:** https://yasserbahaa98.github.io/car-tv/
-- **Phone remote:** https://yasserbahaa98.github.io/car-tv/remote.html
-- **Setup guide and options:** https://yasserbahaa98.github.io/car-tv/guide.html
+- **Car screen:** https://yasserbahaa98.github.io/Car-Tv/
+- **Phone remote:** https://yasserbahaa98.github.io/Car-Tv/remote.html
+- **Setup guide and options:** https://yasserbahaa98.github.io/Car-Tv/guide.html
 
 ## Why not just an iPhone CarPlay app?
 
