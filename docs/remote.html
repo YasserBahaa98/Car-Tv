@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Car Remote">
+<title>Car Remote</title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest-remote.webmanifest">
+<style>
+  :root { --bg: #f4f5f7; --panel: #fff; --panel-2: #eceef2; --line: #dde0e6; --text: #111418; --muted: #667085;
+    --accent: #e8392a; --ok: #1f9d55; --warn: #c98a07; --r: 16px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0d10; --panel: #15181d; --panel-2: #1f232a; --line: #2a2f38; --text: #eef1f5; --muted: #8b93a1;
+      --accent: #ff4d3d; --ok: #3ccf7a; --warn: #f5b942; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+  main { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--muted);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+  .dot.on { background: var(--ok); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+  .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  input { width: 100%; height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
+    color: var(--text); padding: 0 14px; font: inherit; }
+  input.code { font: 700 24px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 12px; height: 52px; padding: 0 16px; background: var(--panel-2); }
+  button.primary { background: var(--accent); color: #fff; font-weight: 600; }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .45; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .controls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .controls button { height: 60px; display: grid; place-items: center; padding: 0; }
+  .controls svg { width: 26px; height: 26px; fill: currentColor; }
+  .now { display: flex; gap: 12px; align-items: center; }
+  .now img { width: 112px; height: 63px; object-fit: cover; border-radius: 10px; background: #000; flex: none; }
+  .now .t { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .q { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  .q:first-child { border-top: 0; }
+  .q img { width: 72px; height: 40px; object-fit: cover; border-radius: 6px; flex: none; background: #000; }
+  .q .t { flex: 1; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .q.cur .t { color: var(--accent); font-weight: 600; }
+  .q button { height: 36px; padding: 0 10px; font-size: 14px; flex: none; }
+  input[type=range] { padding: 0; height: 36px; accent-color: var(--accent); background: none; border: 0; }
+  .muted { color: var(--muted); font-size: 14px; margin: 0; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: max(20px, env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto;
+    background: var(--text); color: var(--bg); padding: 12px 16px; border-radius: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; text-align: center; }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Car Remote</h1>
+    <span class="pill"><span class="dot" id="dot"></span><span id="status">Not connected</span></span>
+  </header>
+
+  <section class="card" id="pairCard">
+    <div class="label">Code shown on the car screen</div>
+    <form class="row" id="pairForm">
+      <input class="code" id="codeInput" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123">
+      <button class="primary" type="submit" style="flex:0 0 auto">Connect</button>
+    </form>
+  </section>
+
+  <section class="card stack">
+    <div class="label">Send a YouTube link</div>
+    <input id="link" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off">
+    <div class="row">
+      <button id="pasteBtn">Paste</button>
+      <button id="queueBtn">Queue</button>
+      <button class="primary" id="playBtn">Play now</button>
+    </div>
+    <p class="muted">Tip: in the YouTube app tap <b>Share → Copy link</b>, then come back and tap Paste.</p>
+  </section>
+
+  <section class="card stack" id="nowCard">
+    <div class="now" id="now"><p class="muted">Nothing playing.</p></div>
+    <div class="controls">
+      <button data-cmd="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+      <button data-cmd="seek" data-by="-10" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></button>
+      <button data-cmd="toggle" class="primary" aria-label="Play or pause" id="toggleBtn"><svg viewBox="0 0 24 24" id="toggleIcon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button data-cmd="seek" data-by="10" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg></button>
+      <button data-cmd="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+    </div>
+    <div class="row" style="align-items:center">
+      <span class="muted" style="flex:0 0 auto">Volume</span>
+      <input type="range" id="vol" min="0" max="100" value="100">
+      <button data-cmd="fullscreen" style="flex:0 0 auto">Full screen</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="label">Queue</div>
+    <div id="queue"><p class="muted">Empty.</p></div>
+  </section>
+
+  <p class="muted" style="text-align:center">Only use the car screen while parked. <a href="./">Open car screen</a> · <a href="guide.html">Setup guide</a></p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let peer = null, conn = null, code = '', pending = null, retry = 0;
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
+function setStatus(text, on = false) { $('status').textContent = text; $('dot').classList.toggle('on', on); }
+function connected() { return conn && conn.open; }
+
+function connect(c) {
+  code = CarTV.normCode(c);
+  if (code.length !== 6) return toast('The code has 6 characters');
+  CarTV.store.set('cartv-remote-code', code);
+  $('codeInput').value = code;
+  history.replaceState(null, '', location.pathname + location.search + '#' + code);
+  setStatus('Connecting…');
+  const go = () => {
+    if (conn) try { conn.close(); } catch {}
+    conn = peer.connect(CarTV.PEER_PREFIX + code, { reliable: true });
+    conn.on('open', () => { retry = 0; setStatus('Connected · ' + code, true); $('pairCard').classList.add('hidden');
+      if (pending) { conn.send(pending); pending = null; toast('Sent to car'); } });
+    conn.on('data', onData);
+    conn.on('close', () => { setStatus('Disconnected'); $('pairCard').classList.remove('hidden'); scheduleRetry(); });
+  };
+  if (!peer || peer.destroyed) {
+    peer = new Peer();
+    peer.on('open', go);
+    peer.on('error', err => {
+      if (err.type === 'peer-unavailable') { setStatus('Car not found'); toast('No car screen with code ' + code + '. Is the page open on the car?'); $('pairCard').classList.remove('hidden'); }
+      else { setStatus('Network problem'); scheduleRetry(); }
+    });
+    peer.on('disconnected', () => !peer.destroyed && peer.reconnect());
+  } else if (peer.open) go();
+}
+function scheduleRetry() {
+  if (retry > 5 || !code) return;
+  setTimeout(() => { if (!connected()) connect(code); }, 1000 * Math.min(8, 2 ** retry++));
+}
+
+function send(msg) {
+  if (connected()) { conn.send(msg); return true; }
+  pending = msg;
+  toast(code ? 'Connecting to car…' : 'Enter the car code first');
+  if (code) connect(code);
+  return false;
+}
+
+function sendLink(now) {
+  const v = $('link').value.trim();
+  if (!CarTV.parseVideoId(v)) return toast('That doesn\'t look like a YouTube video link');
+  if (send({ t: 'add', url: v, now })) toast(now ? 'Playing on car' : 'Added to queue');
+  $('link').value = '';
+}
+
+function onData(d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'toast') return toast(d.msg);
+  if (d.t !== 'state') return;
+  const cur = d.queue[d.idx];
+  $('now').innerHTML = cur
+    ? `<img src="${CarTV.thumb(cur.id)}" alt=""><div><div class="label" style="margin:0">${d.playing ? 'Playing' : 'Paused'}</div><div class="t">${CarTV.esc(cur.title)}</div></div>`
+    : '<p class="muted">Nothing playing.</p>';
+  $('toggleIcon').innerHTML = d.playing ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+  $('queue').innerHTML = d.queue.length ? d.queue.map((v, i) => `
+    <div class="q ${i === d.idx ? 'cur' : ''}">
+      <img src="${CarTV.thumb(v.id)}" alt=""><span class="t">${CarTV.esc(v.title)}</span>
+      ${i === d.idx ? '' : `<button data-jump="${i}">Play</button><button data-remove="${i}" aria-label="Remove">✕</button>`}
+    </div>`).join('') : '<p class="muted">Empty.</p>';
+}
+
+// ---------- Wiring ----------
+$('pairForm').onsubmit = e => { e.preventDefault(); connect($('codeInput').value); };
+$('playBtn').onclick = () => sendLink(true);
+$('queueBtn').onclick = () => sendLink(false);
+$('link').addEventListener('keydown', e => { if (e.key === 'Enter') sendLink(true); });
+$('pasteBtn').onclick = async () => {
+  try { $('link').value = await navigator.clipboard.readText(); $('link').focus(); }
+  catch { toast('Long-press the box and choose Paste'); $('link').focus(); }
+};
+document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () =>
+  send({ t: b.dataset.cmd, by: b.dataset.by ? +b.dataset.by : undefined }));
+let volT; $('vol').oninput = e => { clearTimeout(volT); volT = setTimeout(() => send({ t: 'volume', v: +e.target.value }), 120); };
+$('queue').onclick = e => {
+  const j = e.target.closest('[data-jump]'), r = e.target.closest('[data-remove]');
+  if (j) send({ t: 'jump', i: +j.dataset.jump });
+  if (r) send({ t: 'remove', i: +r.dataset.remove });
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && code && !connected()) { retry = 0; connect(code); } });
+
+// ---------- Boot: code from #hash or memory; link from share target / Shortcut (?url= / ?text= / ?v=) ----------
+(function boot() {
+  const p = new URLSearchParams(location.search);
+  const shared = [p.get('url'), p.get('text'), p.get('v'), p.get('title')].find(x => x && CarTV.parseVideoId(x));
+  if (shared) {
+    pending = { t: 'add', url: shared, now: p.get('queue') !== '1' };
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+  const c = CarTV.normCode(location.hash.slice(1)) || CarTV.normCode(p.get('code')) || CarTV.normCode(CarTV.store.get('cartv-remote-code'));
+  if (c.length === 6) connect(c);
+  else if (shared) { $('link').value = shared; pending = null; toast('Enter the car code, then tap Play now'); }
+})();
+</script>
+</body>
+</html>

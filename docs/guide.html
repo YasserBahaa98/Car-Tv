@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car TV Setup Guide</title>
+<link rel="icon" href="icon.svg">
+<style>
+  :root { --bg: #f6f7f9; --panel: #fff; --line: #e1e4ea; --text: #14171c; --muted: #5d6675; --accent: #d7372a;
+    --good: #1f8a4c; --mid: #a26a00; --bad: #b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0d10; --panel: #15181d; --line: #2a2f38; --text: #eef1f5; --muted: #9aa3b2; --accent: #ff5a4a;
+      --good: #4ad08a; --mid: #f0b84a; --bad: #ff7a6e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 32px 16px 64px; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; }
+  h2 { font-size: 22px; margin: 40px 0 10px; letter-spacing: -0.01em; }
+  h3 { font-size: 18px; margin: 0 0 4px; }
+  p, li { color: var(--text); } .lede { color: var(--muted); font-size: 19px; margin-top: 0; }
+  a { color: var(--accent); }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+  .cta a { text-decoration: none; padding: 12px 18px; border-radius: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+  .cta a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .opt { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin: 12px 0; }
+  .opt p { margin: 6px 0; } .opt ul { margin: 6px 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; margin-bottom: 6px; }
+  .good { color: var(--good); } .mid { color: var(--mid); } .bad { color: var(--bad); }
+  ol li { margin: 6px 0; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .9em; background: var(--panel); border: 1px solid var(--line); padding: 1px 5px; border-radius: 6px; }
+  .note { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>YouTube on your Soueast S06 screen</h1>
+  <p class="lede">What actually works, from most to least practical, and how to use the Car TV web player in this repo.</p>
+  <div class="cta">
+    <a class="primary" href="./">Open the car screen</a>
+    <a href="remote.html">Open the phone remote</a>
+    <a href="https://github.com/yasserbahaa98/car-tv">Source on GitHub</a>
+  </div>
+  <p class="note">Video on the dashboard is for passengers or when parked. Don't watch while driving; in many countries it's also illegal.</p>
+
+  <h2>Why a normal iPhone app can't do this</h2>
+  <p>CarPlay draws everything from Apple's fixed templates (lists, grids, maps, Now Playing). No template shows video, and App Store CarPlay apps need an entitlement from Apple. So an iPhone app can't put YouTube on the screen over CarPlay. iOS 26 added <b>AirPlay video while parked</b>, but only on cars whose maker turned it on, and so far very few have. Tools like CarTube work around this with private APIs. They need TrollStore or a jailbreak, which only work on old iOS versions.</p>
+  <p>The way around that is to stop relying on the phone for video. Put a small browser or Android device on the car screen, and use the phone only as a <b>remote</b>. That's what Car TV does.</p>
+
+  <h2>Your options</h2>
+
+  <div class="opt">
+    <span class="tag good">Most reliable</span>
+    <h3>1. CarPlay "AI box" + Car TV (or the YouTube app)</h3>
+    <p>A Carlinkit / Ottocast style Android box plugs into the USB port the car uses for CarPlay. The car thinks it's an iPhone, and the box puts a full Android screen on the display, YouTube app included. Your iPhone stays free.</p>
+    <ul>
+      <li>First check that the S06 has <b>wired or wireless CarPlay</b>. These boxes need it.</li>
+      <li>Most boxes include YouTube. If not, open this site in the box's browser and use your phone as the remote.</li>
+      <li>The box needs internet: your phone's hotspot or a SIM card.</li>
+    </ul>
+  </div>
+
+  <div class="opt">
+    <span class="tag good">Free, try first</span>
+    <h3>2. Car TV in the head unit's own browser</h3>
+    <p>Many Chinese-market head units run Android underneath. Some have a browser, an app store, or a "phone link" / screen-mirror app. If yours has a browser, connect it to your phone's hotspot, open this site, and you're done. Look in the S06's app list for a Browser, App Store, or "Phone Link / 手机互联" app.</p>
+  </div>
+
+  <div class="opt">
+    <span class="tag mid">Depends on the car</span>
+    <h3>3. iOS 26 AirPlay video in CarPlay (parked)</h3>
+    <p>With iOS 26 or later, park, connect CarPlay, start a video, and look for the car in the AirPlay menu. If it appears, Soueast has enabled it, and you need nothing else. If it doesn't, there's no way to switch it on from the phone.</p>
+  </div>
+
+  <div class="opt">
+    <span class="tag mid">Audio only</span>
+    <h3>4. Sound only through CarPlay</h3>
+    <p>Play the video on your phone and the audio comes out of the car speakers. YouTube Music has a real CarPlay app. Good for podcasts and music videos.</p>
+  </div>
+
+  <div class="opt">
+    <span class="tag bad">Not recommended</span>
+    <h3>5. Sideloaded CarPlay video apps (CarTube, CarTubePlus)</h3>
+    <p>These need TrollStore or a jailbreak, which only exist for older iOS versions. On a current iPhone they won't install. IPAs from download sites are also a security risk.</p>
+  </div>
+
+  <div class="opt">
+    <span class="tag mid">If your phone is Android</span>
+    <h3>Android Auto alternatives</h3>
+    <p>Android Auto blocks video too. Sideloaded apps (installed via tools like AAAD) can get around it, but they break often. The AI-box route above works for Android phones too.</p>
+  </div>
+
+  <h2>Using Car TV</h2>
+  <ol>
+    <li>On the car screen (AI box or head-unit browser), open <a href="./">the car screen page</a> and tap <b>Start Car TV</b>.</li>
+    <li>On your phone, scan the QR code, or open <a href="remote.html">the remote</a> and type the 6-character code.</li>
+    <li>In the YouTube app tap <b>Share → Copy link</b>, go back to the remote, and tap <b>Paste → Play now</b>. Or queue several videos.</li>
+    <li>Control play/pause, ±10 s, next, volume and full screen from the phone. The code stays the same on that car screen, so next time the phone reconnects on its own.</li>
+  </ol>
+
+  <h2>One-tap sharing from YouTube</h2>
+  <p><b>iPhone (Shortcuts app):</b> make a new shortcut and turn on <i>Show in Share Sheet</i> (input: URLs and Text). Add a <i>URL</i> action with:</p>
+  <p><code>https://yasserbahaa98.github.io/car-tv/remote.html?url=[Shortcut Input]</code></p>
+  <p>Then add <i>Open URLs</i>. Now in YouTube, choose <b>Share → More → (your shortcut)</b> and the video plays in the car. The remote remembers your car's code.</p>
+  <p><b>Android:</b> open the remote in Chrome and choose <b>Add to Home screen</b>. "Car Remote" will then appear in YouTube's share menu.</p>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li>Both devices need internet. The phone and car connect directly (WebRTC), using the free PeerJS service to find each other.</li>
+    <li>Some videos block playback outside YouTube. Car TV says so and skips to the next one.</li>
+    <li>The car screen saves its queue, so it's still there after the car restarts.</li>
+  </ul>
+</main>
+</body>
+</html>
